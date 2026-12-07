@@ -1,59 +1,236 @@
-# Inventory Management System – Jenkins CI Project
+# Inventory Management System – Jenkins CI Automation
 
-A beginner-friendly Python Flask REST API for practicing Continuous Integration with Jenkins.
+## 1. Project Overview
 
-## Features
-- Create, list, retrieve, update and delete inventory items.
+This project demonstrates Continuous Integration (CI) automation for a Python-based Inventory Management System using Jenkins.
+
+The application is developed using Python and Flask REST API. Developers push code changes to GitHub, and Jenkins automatically fetches the latest source code, installs dependencies, executes automated tests, validates application functionality, generates test reports, and archives build artifacts.
+
+The primary objective is to automate the software testing and build validation process.
+
+## 2. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend application development |
+| Flask | REST API development |
+| Pytest | Automated testing |
+| pytest-html | HTML test report generation |
+| Git | Version control |
+| GitHub | Source code repository |
+| Jenkins | Continuous Integration automation |
+| Windows | Jenkins build environment |
+| MySQL | Optional database integration |
+
+## 3. Project Architecture
+
+Developer → GitHub → Jenkins → Source Code Checkout → Dependency Installation → Application Validation → Automated Testing → Test Reports → Artifact Archiving
+
+## 4. Project Folder Structure
+
+```text
+Inventory-Management-System/
+│
+├── app/
+│   ├── __init__.py
+│   └── routes.py
+│
+├── tests/
+│   ├── test_api.py
+│   └── test_inventory.py
+│
+├── reports/
+│
+├── artifacts/
+│
+├── run.py
+├── requirements.txt
+├── pytest.ini
+├── Jenkinsfile
+├── README.md
+└── .gitignore
+```
+
+## 5. Application Features
+
+The Inventory Management System provides the following functionality:
+
+- Add new inventory items.
+- View all inventory items.
+- Retrieve individual inventory items.
+- Update inventory quantities.
+- Delete inventory items.
 - Validate item names and quantities.
-- Automated API and input-validation tests using pytest.
-- JUnit XML and self-contained HTML test reports.
-- Jenkins pipeline with Windows batch commands.
-- Two test configurations: development and testing.
-- Archived application ZIP and test reports.
-- Jenkins build retention settings.
+- Handle invalid requests and missing inventory records.
 
-## Requirements
+**Note:** The initial application uses in-memory storage. Data resets when the application restarts.
+
+## 6. Application Setup
+
+### Prerequisites
+
 - Python 3.10 or newer
 - Git
-- Jenkins with a Windows agent and Python on PATH
+- Jenkins
+- Windows operating system
 
-## Run locally on Windows
-```powershell
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/Inventory-Management-System.git
+```
+
+### Step 2: Navigate to Project Directory
+
+```bash
+cd Inventory-Management-System
+```
+
+### Step 3: Create Virtual Environment
+
+```bash
 python -m venv .venv
+```
+
+### Step 4: Activate Virtual Environment
+
+For Windows PowerShell:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
+```
+
+### Step 6: Start the Application
+
+```bash
 python run.py
 ```
-Open http://127.0.0.1:5000/ to check the API.
 
-## Run tests
-```powershell
-New-Item -ItemType Directory -Force reports
-python -m pytest tests --junitxml=reports/junit-local.xml --html=reports/pytest-local.html --self-contained-html
+Application URL:
+
+http://127.0.0.1:5000/
+
+## 7. REST API Endpoints
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | / | Check application status |
+| POST | /inventory | Add inventory item |
+| GET | /inventory | Retrieve all items |
+| GET | /inventory/1 | Retrieve item by ID |
+| PUT | /inventory/1 | Update item quantity |
+| DELETE | /inventory/1 | Delete inventory item |
+
+### Example Request
+
+POST `/inventory`
+
+```json
+{
+    "name": "Keyboard",
+    "quantity": 10
+}
 ```
 
-## API endpoints
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/` | Health/status check |
-| POST | `/inventory` | Add an item |
-| GET | `/inventory` | List all items |
-| GET | `/inventory/<id>` | Get one item |
-| PUT | `/inventory/<id>` | Update quantity |
-| DELETE | `/inventory/<id>` | Delete an item |
+## 8. Automated Testing
 
-Example POST JSON: `{"name": "Keyboard", "quantity": 10}`
+Pytest is used to execute automated test cases.
 
-## Jenkins setup
-1. Push this project to a GitHub repository.
-2. Create a Jenkins Pipeline job and choose **Pipeline script from SCM**.
-3. Select Git, enter the GitHub repository URL and branch, and set Script Path to `Jenkinsfile`.
-4. Ensure the Jenkins agent is Windows and Python is available on PATH.
-5. Run the job.
-6. Configure a GitHub webhook separately to trigger builds automatically on pushes.
+Test coverage includes:
 
-## Notes
-- This starter version uses in-memory storage; data resets when the Flask process restarts.
-- The matrix runs the same tests under two named configurations; it does not create separate databases.
-- The Jenkinsfile uses Windows batch commands.
-- GitHub webhook and Jenkins credentials are configured outside this repository.
+- Application health check.
+- Inventory item creation.
+- Inventory item retrieval.
+- Inventory quantity updates.
+- Inventory item deletion.
+- Invalid item name validation.
+- Negative quantity validation.
+- Invalid quantity type validation.
+- Multiple input configurations.
+
+### Execute Test Cases
+
+```bash
+python -m pytest tests -v
+```
+
+### Generate JUnit and HTML Reports
+
+```bash
+python -m pytest tests -v --junitxml=reports/junit-local.xml --html=reports/pytest-local.html --self-contained-html
+```
+
+Generated reports are stored inside the `reports` directory.
+
+## 9. Jenkins CI Pipeline
+
+The Jenkins pipeline automates the following stages:
+
+1. **Checkout:** Fetches source code from GitHub.
+2. **Python Validation:** Checks Python and pip versions.
+3. **Dependency Installation:** Creates a virtual environment and installs required packages.
+4. **Application Validation:** Verifies Flask application initialization and registered routes.
+5. **Multiple Configuration Testing:** Executes test cases using development and testing configurations.
+6. **Test Report Generation:** Generates JUnit XML and HTML reports.
+7. **Artifact Archiving:** Packages the application and archives build outputs.
+8. **Build History:** Retains recent Jenkins build records.
+
+The pipeline is defined in the `Jenkinsfile`.
+
+## 10. Build Artifacts
+
+Jenkins archives the following outputs:
+
+- Application ZIP package.
+- JUnit XML test reports.
+- HTML test reports.
+
+These artifacts can be accessed from individual Jenkins build pages.
+
+## 11. GitHub Integration
+
+GitHub is used to maintain the application source code.
+
+The intended workflow is:
+
+1. Developer modifies application code.
+2. Changes are committed to Git.
+3. Changes are pushed to GitHub.
+4. Jenkins fetches the latest source code.
+5. Jenkins executes the CI pipeline.
+6. Test results and build artifacts are published.
+
+A GitHub webhook can be configured to trigger Jenkins automatically whenever new code is pushed.
+
+## 12. Project Outcome
+
+This project demonstrates practical implementation of a Jenkins-based Continuous Integration workflow.
+
+It covers source code management, dependency installation, automated testing, application validation, multiple test configurations, test reporting, artifact archiving, and build history management.
+
+## 13. Future Enhancements
+
+- MySQL database integration.
+- Linux build agent support.
+- Application deployment to AWS EC2.
+- Build notifications through email.
+- Additional API test coverage.
+- Production deployment automation.
+
+---
+
+**Project:** Inventory Management System – Jenkins CI Automation
+
+**Category:** DevOps / Continuous Integration
+
+**Build Environment:** Windows
+
+**Source Control:** GitHub
+
+**CI Tool:** Jenkins
